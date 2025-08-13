@@ -64,8 +64,13 @@
                 (run (cadr test))))
           (else (eopl:error 'run-one "no such test: ~s" test-name))))))
  
-  ;; (run-all)
-  
+  (run "do(
+<a 0 4>
+<b 7 -(a,2)>
+<c -(b,1) -(a,b)>
+[zero? (b) -(a,c)]
+[zero? (-(c,-2)) -(a,5)]
+)")  
   )
 
 

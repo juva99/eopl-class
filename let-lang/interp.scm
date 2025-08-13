@@ -64,8 +64,62 @@
             (value-of body
               (extend-env var val1 env))))
 
+        (do-exp (ids inits steps bools results)
+          (if (or (null? ids) (null? bools))
+            (eopl:error "you must have atleast 1 variable and 1 condition")
+            (do-loop ids steps bools results (init-do ids inits env))
+            )
+          )
         )))
 
+  (define do-loop
+    (lambda (ids steps bools results ext-env)
+      (let ((idx (check-bools bools 0 ext-env)))
+        (if (not (equal? -1 idx))
+          (value-of (list-ref results idx) ext-env)
+          (do-loop ids steps bools results (update-env ids steps ext-env))
+        )
+      )
+    )
+  )
 
+  (define check-bools
+    (lambda (bools idx ext-env)
+      (if (null? bools)
+        -1
+        (if (expval->bool (value-of (car bools) ext-env))
+          idx
+          (check-bools (cdr bools) (+ idx 1) ext-env)
+        )
+      )
+    ))
+
+  (define update-env
+    (lambda (ids steps old-env)
+      (if (null? ids)
+        old-env
+        (let (
+          (new-vals (map 
+              (lambda (id step) 
+                (num-val (+ (expval->num (apply-env old-env id)) 
+                  (expval->num (value-of step old-env)))))
+                  ids steps)))
+          (multi-extend ids new-vals old-env)
+          ))))
+
+  (define multi-extend
+    (lambda (ids vals ext-env)
+      (if (null? ids)
+        ext-env
+        (multi-extend (cdr ids) (cdr vals) (extend-env (car ids) (car vals) ext-env)))
+   ))
+
+
+  (define init-do
+    (lambda (ids vals ext-env)
+      (if (null? ids)
+        ext-env
+        (init-do (cdr ids) (cdr vals) (extend-env (car ids) (value-of (car vals) ext-env) ext-env)))
+   ))
   )
 

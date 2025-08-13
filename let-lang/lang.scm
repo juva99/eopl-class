@@ -40,7 +40,14 @@
 
       (expression
        ("let" identifier "=" expression "in" expression)
-       let-exp)   
+       let-exp)
+
+      (expression 
+        ("do" "(" 
+         (arbno "<" identifier expression expression ">") 
+         (arbno "[" expression expression "]") 
+         ")")
+        do-exp)
 
       ))
   
