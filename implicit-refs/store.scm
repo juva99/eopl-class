@@ -41,6 +41,11 @@
 
   ;; newref : ExpVal -> Ref
   ;; Page: 111
+  (define newref
+    (lambda (val)
+      (newref-const val #f)
+    ))
+
   (define newref-const
     (lambda (val opt)
       (let ((next-ref (length the-store)))
@@ -50,12 +55,7 @@
             (eopl:printf 
              "newref: allocating location ~s with initial contents ~s~%"
              next-ref val))                     
-        next-ref)))                     
-
-  (define newref
-    (lambda (val)
-      (newref-const val #f)
-    ))
+        next-ref)))   
 
   ;; deref : Ref -> ExpVal
   ;; Page 111
