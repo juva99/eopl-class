@@ -66,13 +66,17 @@
               (value-of exp3 env))))
 
         ;\commentbox{\ma{\theletspecsplit}}
-        (let-exp (var exp1 body)       
+        (let-exp (grd var exp1 body)       
           (let ((v1 (value-of exp1 env)))
-            (value-of body
-              (extend-env var (newref v1) env))))
+            (if (validate-guard grd v1)
+              (value-of body
+                (extend-env var (newref v1) grd env))
+              (eopl:error "guard error!")
+            )
+            ))
         
-        (proc-exp (var body)
-          (proc-val (procedure var body env)))
+        (proc-exp (grd var body)
+          (proc-val (procedure grd var body env)))
 
         (call-exp (rator rand)
           (let ((proc (expval->proc (value-of rator env)))
@@ -94,11 +98,14 @@
             (value-of-begins exp1 exps)))
 
         (assign-exp (var exp1)
-          (begin
-            (setref!
-              (apply-env env var)
-              (value-of exp1 env))
-            (num-val 27)))
+          (if (validate-guard (apply-guard-env env var) (value-of exp1 env))
+            (begin
+              (setref!
+                (apply-env env var)
+                (value-of exp1 env))
+              (num-val 27))
+            (eopl:error "guard validation error!")
+            ))
 
         )))
 
@@ -114,11 +121,45 @@
   ;;          (value-of body
   ;;            (extend-env var (newref val) saved-env))))))
   
+  (define validate-guard
+    (lambda (grd val)
+      (let ((g-val (val-guard grd))
+          (e-val (val-exp val)))
+          (if (equal? g-val 3)
+            #t
+            (if (equal? g-val e-val)
+              #t
+              #f)))))
+
+  (define val-guard
+    (lambda (grd)
+      (cases guard grd
+        (num-guard () 0)
+        (bool-guard () 1)
+        (proc-guard () 2)
+        (no-guard () 3)
+        (else 3)
+      )
+    )
+  )
+
+  (define val-exp
+    (lambda (val)
+      (cases expval val
+        (num-val (val) 0)
+        (bool-val (bool) 1)
+        (proc-val (proc) 2)
+        (else -1)
+      )
+    )
+  )
+
+
   ;; instrumented version
   (define apply-procedure
     (lambda (proc1 arg)
       (cases proc proc1
-        (procedure (var body saved-env)
+        (procedure (var body grd saved-env)
           (let ((r (newref arg)))
             (let ((new-env (extend-env var r saved-env)))
               (if (instrument-let)
@@ -130,7 +171,10 @@
                   (eopl:printf "store =~%")
                   (pretty-print (store->readable (get-store-as-list)))
                   (eopl:printf "~%")))
-              (value-of body new-env)))))))  
+              (if (validate-guard grd arg) 
+                (value-of body new-env)
+                (eopl:error "guard error!")
+                )))))))  
 
   ;; store->readable : Listof(List(Ref,Expval)) 
   ;;                    -> Listof(List(Ref,Something-Readable))

@@ -56,6 +56,7 @@
 
   (define-datatype proc proc?
     (procedure
+      (grd guard?)
       (bvar symbol?)
       (body expression?)
       (env environment?)))
@@ -65,6 +66,7 @@
     (extend-env 
       (bvar symbol?)
       (bval reference?)                 ; new for implicit-refs
+      (grd guard?)
       (saved-env environment?))
     (extend-env-rec*
       (proc-names (list-of symbol?))
@@ -78,7 +80,7 @@
     (lambda (env)
       (cases environment env
 	(empty-env () '())
-	(extend-env (sym val saved-env)
+	(extend-env (sym val grd saved-env)
 	  (cons
 	    (list sym val)              ; val is a denoted value-- a
                                         ; reference. 
@@ -96,7 +98,7 @@
       (cases expval val
 	(proc-val (p)
 	  (cases proc p
-	    (procedure (var body saved-env)
+	    (procedure (var body grd saved-env)
 	      (list 'procedure var '... (env->list saved-env)))))
 	(else val))))
 

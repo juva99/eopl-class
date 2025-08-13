@@ -37,11 +37,11 @@
       (expression (identifier) var-exp)
 
       (expression
-       ("let" identifier "=" expression "in" expression)
+       ("let" guard identifier "=" expression "in" expression)
        let-exp)   
 
       (expression
-       ("proc" "(" identifier ")" expression)
+       ("proc" "(" guard identifier ")" expression)
        proc-exp)
 
       (expression
@@ -63,6 +63,14 @@
       (expression
         ("set" identifier "=" expression)
         assign-exp)
+      
+      (guard ("") no-guard)
+
+      (guard ("#") num-guard)
+
+      (guard ("?") bool-guard)
+
+      (guard ("@") proc-guard)
 
       ))
 
