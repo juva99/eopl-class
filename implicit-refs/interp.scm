@@ -66,18 +66,18 @@
               (value-of exp3 env))))
 
         ;\commentbox{\ma{\theletspecsplit}}
-        (let-exp (var exp1 body)       
+        (let-exp (opt var exp1 body)       
           (let ((v1 (value-of exp1 env)))
             (value-of body
-              (extend-env var (newref v1) env))))
+              (extend-env var (newref-const v1 (opt->bool opt)) env))))
         
         (proc-exp (var body)
           (proc-val (procedure var body env)))
 
-        (call-exp (rator rand)
+        (call-exp (rator opt rand)
           (let ((proc (expval->proc (value-of rator env)))
                 (arg (value-of rand env)))
-            (apply-procedure proc arg)))
+            (apply-procedure proc arg (opt->bool opt))))
 
         (letrec-exp (p-names b-vars p-bodies letrec-body)
           (value-of letrec-body
@@ -94,12 +94,16 @@
             (value-of-begins exp1 exps)))
 
         (assign-exp (var exp1)
-          (begin
+          (let* (
+            (ref (apply-env env var))
+            (cst (deref-const ref)))
+          (if cst
+            (eopl:error 'assign-exp "variable ~s is const and can not be changed!" var)
+            (begin
             (setref!
               (apply-env env var)
               (value-of exp1 env))
-            (num-val 27)))
-
+            (num-val 27)))))
         )))
 
 
@@ -116,10 +120,10 @@
   
   ;; instrumented version
   (define apply-procedure
-    (lambda (proc1 arg)
+    (lambda (proc1 arg opt)
       (cases proc proc1
         (procedure (var body saved-env)
-          (let ((r (newref arg)))
+          (let ((r (newref-const arg opt)))
             (let ((new-env (extend-env var r saved-env)))
               (if (instrument-let)
                 (begin
@@ -142,6 +146,14 @@
             (car p)
             (expval->printable (cadr p))))
         l)))
+
+  (define opt->bool
+    (lambda (opt)
+      (cases option opt
+        (no-option () #f)
+        (const-option () #t)
+      )
+    ))
 
   )
   

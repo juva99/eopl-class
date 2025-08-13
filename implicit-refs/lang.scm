@@ -37,7 +37,7 @@
       (expression (identifier) var-exp)
 
       (expression
-       ("let" identifier "=" expression "in" expression)
+       ("let" option identifier "=" expression "in" expression)
        let-exp)   
 
       (expression
@@ -45,7 +45,7 @@
        proc-exp)
 
       (expression
-       ("(" expression expression ")")
+       ("(" expression option expression ")")
        call-exp)
 
       (expression
@@ -63,6 +63,9 @@
       (expression
         ("set" identifier "=" expression)
         assign-exp)
+
+      (option () no-option)
+      (option ("const") const-option)
 
       ))
 

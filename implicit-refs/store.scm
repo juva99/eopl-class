@@ -2,10 +2,9 @@
   
   (require "drscheme-init.scm")
   
-  (provide initialize-store! reference? newref deref setref!
-    instrument-newref get-store-as-list)
+  (provide (all-defined))
   
-  (define instrument-newref (make-parameter #f))
+  (define instrument-newref (make-parameter #t))
   
   ;;;;;;;;;;;;;;;; references and the store ;;;;;;;;;;;;;;;;
   
@@ -42,22 +41,31 @@
 
   ;; newref : ExpVal -> Ref
   ;; Page: 111
-  (define newref
-    (lambda (val)
+  (define newref-const
+    (lambda (val opt)
       (let ((next-ref (length the-store)))
         (set! the-store
-              (append the-store (list val)))
+              (append the-store (list (cons val opt))))
         (if (instrument-newref)
             (eopl:printf 
              "newref: allocating location ~s with initial contents ~s~%"
              next-ref val))                     
         next-ref)))                     
 
+  (define newref
+    (lambda (val)
+      (newref-const val #f)
+    ))
+
   ;; deref : Ref -> ExpVal
   ;; Page 111
   (define deref 
     (lambda (ref)
-      (list-ref the-store ref)))
+      (car (list-ref the-store ref))))
+
+  (define deref-const
+    (lambda (ref)
+      (cdr (list-ref the-store ref))))
 
   ;; setref! : Ref * ExpVal -> Unspecified
   ;; Page: 112
@@ -73,7 +81,7 @@
                  ((null? store1)
                   (report-invalid-reference ref the-store))
                  ((zero? ref1)
-                  (cons val (cdr store1)))
+                  (cons (cons val #f) (cdr store1)))
                  (else
                    (cons
                      (car store1)
