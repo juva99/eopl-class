@@ -40,7 +40,13 @@
 
       (expression
        ("let" identifier "=" expression "in" expression)
-       let-exp)   
+       let-exp)
+
+      (expression 
+        ("<" type ">" "(" expression ")") cast-exp)
+      
+      (type ("int") int-type)
+      (type ("bool") bool-type)
 
       ))
   

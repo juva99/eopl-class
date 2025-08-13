@@ -53,8 +53,8 @@
               
         ;\commentbox{\ma{\theifspec}}
         (if-exp (exp1 exp2 exp3)
-          (let ((val1 (value-of exp1 env)))
-            (if (expval->bool val1)
+          (let ((val1 (helper (value-of exp1 env))))
+            (if val1
               (value-of exp2 env)
               (value-of exp3 env))))
 
@@ -64,8 +64,28 @@
             (value-of body
               (extend-env var val1 env))))
 
+        (cast-exp (typ exp1)
+          (cases type typ
+            (int-type () 
+              (let ((val (expval->bool (value-of exp1 env))))
+                (num-val (if val 1 0))
+              ))
+            (bool-type ()
+              (let ((val (expval->num (value-of exp1 env))))
+                (bool-val (not (equal? val 0)))
+              ))
+            )
+        )
+
         )))
 
+  (define helper
+    (lambda (val)
+      (cases expval val
+        (bool-val (bool) bool)
+        (num-val (num) (not (equal? num 0))))
+      )
+    )
 
   )
 
