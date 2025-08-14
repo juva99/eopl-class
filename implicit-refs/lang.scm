@@ -27,6 +27,10 @@
         diff-exp)
       
       (expression
+        ("*" "(" expression "," expression ")")
+        mult-exp)
+      
+      (expression
        ("zero?" "(" expression ")")
        zero?-exp)
 
@@ -63,7 +67,18 @@
       (expression
         ("set" identifier "=" expression)
         assign-exp)
-
+      
+      (expression
+       ("generator" "(" identifier ")" ":" "[" (arbno expression) "]" "yield" expression)
+       gen-exp)
+      
+      (expression
+       ("::" identifier)
+       return-exp)
+      
+      (expression
+       ("??" identifier)
+       empty-exp)
       ))
 
   ;;;;;;;;;;;;;;;; sllgen boilerplate ;;;;;;;;;;;;;;;;

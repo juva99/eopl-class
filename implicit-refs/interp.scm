@@ -49,6 +49,14 @@
                   (num2 (expval->num val2)))
               (num-val
                 (- num1 num2)))))
+        
+        (mult-exp (exp1 exp2)
+          (let ((val1 (value-of exp1 env))
+                (val2 (value-of exp2 env)))
+            (let ((num1 (expval->num val1))
+                  (num2 (expval->num val2)))
+              (num-val
+                (* num1 num2)))))
 
         ;\commentbox{\zerotestspec}
         (zero?-exp (exp1)
@@ -99,10 +107,40 @@
               (apply-env env var)
               (value-of exp1 env))
             (num-val 27)))
-
+        
+        (gen-exp (var exps retexp)
+          (gen-val (generator var (newref exps) retexp env)))
+        
+        (return-exp (gen)
+          (let ((gene1 (expval->gene (deref (apply-env env gen)))))
+            (cases gene gene1
+              (generator (var exps-ref ret-body saved-env)
+                (generator-pop var exps-ref ret-body saved-env))
+              (else 
+                (eopl:error 'value-of "return-exp: expected a generator, got ~s" gene1)))))
+        
+        (empty-exp (gen)
+          (let ((gene1 (expval->gene (deref (apply-env env gen)))))
+            (cases gene gene1
+              (generator (var exps-ref ret-body saved-env)
+                (bool-val (null? (deref exps-ref))))
+              (else
+                (eopl:error 'value-of "empty-exp: expected a generator, got ~s" gene1)))))
+        
         )))
-
-
+        
+  (define (generator-pop var exps-ref ret-body env)
+    (let ((exp-list (deref exps-ref)))
+      (if (null? exp-list)
+          (eopl:error "generator is empty")
+          (begin
+            (setref! exps-ref (cdr exp-list))
+            (value-of ret-body (extend-env var (newref(value-of (car exp-list) env)) env))
+            )))
+    )
+  
+  
+  
   ;; apply-procedure : Proc * ExpVal -> ExpVal
   ;; Page: 119
 
@@ -144,7 +182,7 @@
         l)))
 
   )
-  
 
 
-  
+
+

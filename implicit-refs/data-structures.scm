@@ -19,6 +19,8 @@
       (proc proc?))
     (ref-val
       (ref reference?))
+    (gen-val
+     (gene gene?))    
     )
 
 ;;; extractors:
@@ -41,11 +43,18 @@
 	(proc-val (proc) proc)
 	(else (expval-extractor-error 'proc v)))))
 
-(define expval->ref
+  (define expval->ref
     (lambda (v)
       (cases expval v
 	(ref-val (ref) ref)
 	(else (expval-extractor-error 'reference v)))))
+
+  (define expval->gene
+    (lambda (v)
+      (cases expval v
+  (gen-val (gene) gene)
+  (else (expval-extractor-error 'gene v)))))
+
 
   (define expval-extractor-error
     (lambda (variant value)
@@ -71,6 +80,14 @@
       (b-vars (list-of symbol?))
       (proc-bodies (list-of expression?))
       (saved-env environment?)))
+  
+  (define-datatype gene gene?
+    (generator 
+      (var symbol?)
+      (exps-ref reference?)
+      (ret-body expression?)
+      (env environment?)))
+
 
   ;; env->list : Env -> List
   ;; used for pretty-printing and debugging

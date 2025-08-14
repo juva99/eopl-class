@@ -132,5 +132,55 @@ let f = proc (x) proc (y)
 in ((f 44) 33)"
 	12)
       
+      (gen-test-1
+"let g= generator(x): [5 2] yield *(x,x)
+in
+-(::g,::g)"
+21)
+
+      (gen-test-2
+"let g= generator(x): [5 ] yield *(x,x)
+in
+-(::g,::g)"
+error)
+
+      (gen-test-3
+"let i=10
+in
+let g= generator(x): [5 ] yield *(x,x)
+in
+-(::i,::g)"
+error)
+
+      (gen-test-4
+"let sum=0
+in
+letrec f(g)= if ??g then sum
+             else begin
+               set sum=-(sum,-(0,::g));
+               (f g)
+             end
+in
+(f generator(x): [5 3] yield *(x,x))"
+34)
+
+      (empty-test-1
+"let g=generator(x): [5 2] yield *(x,x)
+in
+??g"
+#f)
+
+      (empty-test-2
+"let g=generator(x): [] yield *(x,x)
+in
+??g"
+#t)
+
+      (empty-test-3
+"let g=generator(x): [5] yield *(x,x)
+in
+begin ::g; ??g end"
+#t)
+
       ))
   )
