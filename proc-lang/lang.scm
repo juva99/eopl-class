@@ -48,6 +48,14 @@
        ("(" expression expression ")")
        call-exp)
       
+      
+      (expression ("get-type" "(" identifier ")") get-type-exp)
+
+      (expression ("isBool?" "(" expression ")") isBool?-exp)
+      (expression ("isNum?" "(" expression ")") isNum?-exp)
+      (expression ("isProc?" "(" expression ")") isProc?-exp)      
+
+
       ))
 
   ;;;;;;;;;;;;;;;; sllgen boilerplate ;;;;;;;;;;;;;;;;

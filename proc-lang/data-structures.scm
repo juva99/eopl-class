@@ -16,7 +16,10 @@
     (bool-val
       (boolean boolean?))
     (proc-val 
-      (proc proc?)))
+      (proc proc?))
+    (type-val
+      (type type?))
+    )
 
 ;;; extractors:
 
@@ -46,6 +49,19 @@
       (eopl:error 'expval-extractors "Looking for a ~s, found ~s"
 	variant value)))
 
+  (define expval->type
+    (lambda (v)
+      (cases expval v
+        (type-val (ty) ty)
+        (else (expval-extractor-error 'type v)))))
+
+
+  ;; bool = 1, num = 2, proc = 3
+  (define type?
+    (lambda (v)
+      (and (< 0 v) (> v 4)))
+  )
+
 ;;;;;;;;;;;;;;;; procedures ;;;;;;;;;;;;;;;;
 
   ;; proc? : SchemeVal -> Bool
@@ -55,7 +71,7 @@
       (var symbol?)
       (body expression?)
       (env environment?)))
-
+      
 ;;;;;;;;;;;;;;;; environment structures ;;;;;;;;;;;;;;;;
 
 ;; example of a data type built without define-datatype

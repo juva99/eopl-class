@@ -72,6 +72,24 @@
           (let ((proc (expval->proc (value-of rator env)))
                 (arg (value-of rand env)))
             (apply-procedure proc arg)))
+        
+        
+        ;; bool = 1, num = 2, proc = 3
+        (get-type-exp (id)
+          (let ((e-val (apply-env id env)))
+            (type-val (get-type e-val))))
+
+        (isBool?-exp (ex)
+          (let ((e-val (value-of ex env)))
+            (bool-val (= 1 (get-type e-val)))))
+
+        (isNum?-exp (ex)
+          (let ((e-val (value-of ex env)))
+            (bool-val (= 2 (get-type e-val)))))
+
+        (isProc?-exp (ex)
+          (let ((e-val (value-of ex env)))
+            (bool-val (= 3 (get-type e-val)))))
 
         )))
 
@@ -82,5 +100,16 @@
       (cases proc proc1
         (procedure (var body saved-env)
           (value-of body (extend-env var val saved-env))))))
+
+  ;; expval -> type num
+  (define get-type
+    (lambda (e-val)
+      (cases expval e-val
+        (bool-val (bool1) 1)
+        (num-val (num1) 2)
+        (proc-val (proc1) 3)
+      )
+    )
+  )
 
   )
